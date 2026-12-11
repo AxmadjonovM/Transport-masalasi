@@ -59,6 +59,7 @@ table.tp td.cp{background:var(--pl)}
 table.tp td.cm{background:var(--mi)}
 table.tp em.sg{position:absolute;left:5px;top:1px;font:700 1.05rem/1 system-ui;font-style:normal}
 table.tp td.cp em.sg{color:var(--plf)}table.tp td.cm em.sg{color:var(--mif)}
+table.tp em.sg.or{color:var(--mut);font-size:.72rem;font-weight:600}
 table.tp td.lv{outline:2px dashed var(--er);outline-offset:-4px}
 tr.off th,tr.off td,th.off,td.off{opacity:.38;text-decoration:line-through;text-decoration-color:var(--mut)}
 tr.off td.zh{opacity:1}
@@ -110,9 +111,13 @@ svg.flow line{stroke:var(--ac);stroke-linecap:round;opacity:.85}
 <label>Taʼminotchilar (A) <input id="m" class="n" type="number" min="1" max="7" value="4"></label>
 <label>Isteʼmolchilar (B) <input id="n" class="n" type="number" min="1" max="7" value="5"></label>
 <label>Boshlangʻich reja <select id="meth">
+<option value="vg">Fogel usuli</option>
 <option value="lc">Eng kichik xarajat usuli</option>
 <option value="nw">Shimoli-gʻarbiy burchak usuli</option>
-<option value="vg">Fogel usuli</option>
+</select></label>
+<label>Koʻrinish <select id="mode">
+<option value="c">Qisqa (kam jadval)</option>
+<option value="d">Batafsil (har qadam)</option>
 </select></label>
 </div>
 <div class="row"><span class="s" style="margin:0">Namunalar:</span><button class="g" id="ex1">1-variant</button><button class="g" id="ex2">2-variant</button><button class="g" id="ex3">Ochiq masala</button></div>
@@ -151,6 +156,7 @@ function tab(o){
     if(o.hl&&o.hl[0]===i&&o.hl[1]===j)cl.push("sel");
     if(o.ent&&o.ent[0]===i&&o.ent[1]===j)cl.push("ent");
     if(o.lv&&o.lv[0]===i&&o.lv[1]===j)cl.push("lv");
+    if(o.ord&&o.ord[k])ins+=`<em class="sg or" title="${o.ord[k]}-yuklash">${o.ord[k]}</em>`;
     if(o.cyc&&o.cyc[k]){cl.push(o.cyc[k]==="+"?"cp":"cm");ins+=`<em class="sg">${o.cyc[k]==="+"?"+":"−"}</em>`}
     if(rd[i]||cd[j])cl.push("off");
     return `<td class="${cl.join(" ")}" data-i="${i}" data-j="${j}"${at}>${ins}</td>`;
@@ -186,24 +192,24 @@ function tab(o){
 const sgn=(x)=>x<0?`(${fmt(x)})`:fmt(x);
 const costExpr=(C,X)=>{const t=[];let s=0;X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null){s+=x*C[i][j];if(!z0(x))t.push(`${fmt(x)}·${sgn(C[i][j])}`)}}));return{s,txt:(t.join(" + ")||"0")+" = <b>"+fmt(s)+"</b>"}};
 
-function initial(method,C,a,b,fr,fc,step,S){
+function initial(method,C,a,b,fr,fc,step,S,log){
   const m=a.length,n=b.length,X=[...Array(m)].map(()=>Array(n).fill(null));
   const ra=a.slice(),rb=b.slice(),rd=Array(m).fill(false),cd=Array(n).fill(false);let k=0;
   while(true){
     const R=[...Array(m).keys()].filter(i=>!rd[i]),Cc=[...Array(n).keys()].filter(j=>!cd[j]);
     if(!R.length||!Cc.length)break;
-    let i,j,why,pen=null;
+    let i,j,why,pen=null,tag="";
     if(method==="nw"){i=R[0];j=Cc[0];why=`Qolgan kataklarning eng yuqori-chap burchagi: (${An(i)}, ${Bn(j)}).`}
     else if(method==="lc"){
       let best=null;R.forEach(r=>Cc.forEach(c=>{if(best===null||C[r][c]<C[best[0]][best[1]])best=[r,c]}));
-      [i,j]=best;why=`Qolgan kataklar orasida eng arzon narx — <b>${fmt(C[i][j])}</b>, katak (${An(i)}, ${Bn(j)}).`;
+      [i,j]=best;tag=`narx ${fmt(C[i][j])}`;why=`Qolgan kataklar orasida eng arzon narx — <b>${fmt(C[i][j])}</b>, katak (${An(i)}, ${Bn(j)}).`;
     }else{
       const pr=Array(m).fill(null),pc=Array(n).fill(null);
       const dif=arr=>{const s=arr.slice().sort((x,y)=>x-y);return s.length>1?s[1]-s[0]:s[0]};
       R.forEach(r=>pr[r]=dif(Cc.map(c=>C[r][c])));Cc.forEach(c=>pc[c]=dif(R.map(r=>C[r][c])));
       let pk=null,pv=-Infinity;
       R.forEach(r=>{if(pr[r]>pv+EPS){pv=pr[r];pk=["r",r]}});Cc.forEach(c=>{if(pc[c]>pv+EPS){pv=pc[c];pk=["c",c]}});
-      pen={r:pr,c:pc,pk};
+      pen={r:pr,c:pc,pk};tag=`jarima ${fmt(pv)}`;
       if(pk[0]==="r"){i=pk[1];j=Cc.reduce((p,c)=>C[i][c]<C[i][p]?c:p,Cc[0]);why=`Eng katta jarima — <b>${fmt(pv)}</b> (${An(i)} qatori). Shu qatordagi eng arzon katak: (${An(i)}, ${Bn(j)}), narxi ${fmt(C[i][j])}.`}
       else{j=pk[1];i=R.reduce((p,r)=>C[r][j]<C[p][j]?r:p,R[0]);why=`Eng katta jarima — <b>${fmt(pv)}</b> (${Bn(j)} ustuni). Shu ustundagi eng arzon katak: (${An(i)}, ${Bn(j)}), narxi ${fmt(C[i][j])}.`}
     }
@@ -218,6 +224,10 @@ function initial(method,C,a,b,fr,fc,step,S){
     }else if(z0(ra[i])){rd[i]=true;cross=`${An(i)} ning zaxirasi tugadi — qatorni oʻchiramiz.`}
     else{cd[j]=true;cross=`${Bn(j)} ning talabi qondirildi — ustunni oʻchiramiz.`}
     k++;
+    if(log){
+      const cs=(rd[i]&&!before.rd[i]&&cd[j]&&!before.cd[j])?"oxirgi katak":(rd[i]&&!before.rd[i])?(z0(rb[j])?`${An(i)} oʻchdi (degenerativ: ${Bn(j)} keyin nol bilan band qilinadi)`:`${An(i)} tugadi`):`${Bn(j)} toʻldi`;
+      log.push(`(${An(i)}, ${Bn(j)})${tag?` — ${tag}`:""}: min(${fmt(ai)}, ${fmt(bj)}) = <b>${fmt(q)}</b>; ${cs}.`);log.ord[i+"-"+j]=k;continue;
+    }
     step(S(`Boshlangʻich reja: ${k}-yuklash`),`<p>${why}</p><p>x<sub>${i+1}${j+1}</sub> = min(${fmt(ai)}, ${fmt(bj)}) = <b>${fmt(q)}</b>. ${cross}</p>`+
       tab({C,X,a,b,m,n,ra:before.ra,rb:before.rb,rd:before.rd,cd:before.cd,hl:[i,j],pen,fr,fc}));
   }
@@ -243,14 +253,16 @@ function solve(P){
   if(z0(sa-sb))bal=`<p class="ok">Σ taʼminot = ${fmt(sa)} va Σ talab = ${fmt(sb)} — teng, masala <b>yopiq</b> turda.</p>`;
   else if(sa>sb)bal=`<p class="er">Σ taʼminot = ${fmt(sa)} &gt; Σ talab = ${fmt(sb)} — masala <b>ochiq</b> turda. Ortiqcha ${fmt(sa-sb)} birlik uchun narxi 0 boʻlgan fiktiv isteʼmolchi ${Bn(n0)} qoʻshamiz.</p>`;
   else bal=`<p class="er">Σ taʼminot = ${fmt(sa)} &lt; Σ talab = ${fmt(sb)} — masala <b>ochiq</b> turda. Yetishmayotgan ${fmt(sb-sa)} birlik uchun narxi 0 boʻlgan fiktiv taʼminotchi ${An(m0)} qoʻshamiz.</p>`;
-  step(S("Masala"),LEG+tab({C,X:null,a,b,m:m0,n:n0})+bal+`<p>Maqsad: umumiy tashish xarajati <b>F = Σ c<sub>ij</sub>·x<sub>ij</sub></b> ni eng kichik qilish. Boshlangʻich reja usuli: <b>${METH[P.method]}</b>.</p>`);
+  step(S("Masala"),(P.compact?LEG.replace('leg" open','leg"'):LEG)+tab({C,X:null,a,b,m:m0,n:n0})+bal+`<p>Maqsad: umumiy tashish xarajati <b>F = Σ c<sub>ij</sub>·x<sub>ij</sub></b> ni eng kichik qilish. Boshlangʻich reja usuli: <b>${METH[P.method]}</b>.</p>`);
   if(sa>sb+EPS){C.forEach(r=>r.push(0));b.push(sa-sb);fc=n0}
   else if(sb>sa+EPS){C.push(Array(n0).fill(0));a.push(sb-sa);fr=m0}
   const m=a.length,n=b.length;
   if(fr>=0||fc>=0)step(S("Yopiq modelga keltirish"),`<p>Fiktiv ${fr>=0?"taʼminotchi":"isteʼmolchi"} qoʻshildi. Uning narxlari 0, shuning uchun u jami xarajatga taʼsir qilmaydi. Reja tuzilgach, fiktiv qatorga (ustunga) tushgan miqdor <b>haqiqiy tashish emas</b> — bu yetkazib berilmagan talab (yoki ishlatilmagan zaxira) boʻladi.</p>`+tab({C,X:null,a,b,m,n,fr,fc}));
-  const X=initial(P.method,C,a,b,fr,fc,step,S);
+  const log=P.compact?Object.assign([],{ord:{}}):null;
+  const X=initial(P.method,C,a,b,fr,fc,step,S,log);
   let cost=costExpr(C,X);
-  step(S("Boshlangʻich reja tayyor"),`<p>Band kataklar soni: <b>${X.flat().filter(x=>x!==null).length}</b> = m + n − 1 = ${m} + ${n} − 1 = ${m+n-1}.</p>`+tab({C,X,a,b,m,n,fr,fc})+`<div class="calc">F = ${cost.txt}</div><p>Bu reja har doim ham eng yaxshisi emas. Endi uni <b>potensiallar usuli</b> bilan tekshiramiz.</p>`);
+  if(P.compact)step(S(`Boshlangʻich reja — ${METH[P.method]}`),`<ol class="c">${log.map(l=>`<li>${l}</li>`).join("")}</ol>`+tab({C,X,a,b,m,n,fr,fc,ord:log.ord})+`<div class="calc">F = ${cost.txt}</div><p class="cap">Katak burchagidagi raqam — yuklash tartibi. Band kataklar soni: ${X.flat().filter(x=>x!==null).length} = m + n − 1. Reja optimalmi — quyida tekshiramiz.</p>`);
+  else step(S("Boshlangʻich reja tayyor"),`<p>Band kataklar soni: <b>${X.flat().filter(x=>x!==null).length}</b> = m + n − 1 = ${m} + ${n} − 1 = ${m+n-1}.</p>`+tab({C,X,a,b,m,n,fr,fc})+`<div class="calc">F = ${cost.txt}</div><p>Bu reja har doim ham eng yaxshisi emas. Endi uni <b>potensiallar usuli</b> bilan tekshiramiz.</p>`);
   let it=0,final=null;
   while(it<200){
     const u=Array(m).fill(null),v=Array(n).fill(null),eqs=[],eu={},ev={};u[0]=0;
@@ -266,8 +278,8 @@ function solve(P){
     const base={C,X,a,b,m,n,fr,fc,u,v,D,eu,ev,hint:`Δ, u yoki v katagini bosing — hisob shu yerda koʻrinadi.`};
     const head=`<p>Band kataklar uchun u<sub>i</sub> + v<sub>j</sub> = c<sub>ij</sub> tenglamalarini yechamiz:</p><div class="calc">${eqs.join("<br>")}</div>`;
     if(e===null){
-      step(S(`${T}: potensiallar va baholar`),head+tab({...base,hl:null})+`<p>Boʻsh kataklar uchun Δ<sub>ij</sub> = c<sub>ij</sub> − (u<sub>i</sub> + v<sub>j</sub>). Barcha Δ ≥ 0 — <b class="ok">reja optimal</b>, hisoblash toʻxtatiladi.</p>`);
-      final={u,v,D};break;
+      if(!P.compact)step(S(`${T}: potensiallar va baholar`),head+tab({...base,hl:null})+`<p>Boʻsh kataklar uchun Δ<sub>ij</sub> = c<sub>ij</sub> − (u<sub>i</sub> + v<sub>j</sub>). Barcha Δ ≥ 0 — <b class="ok">reja optimal</b>, hisoblash toʻxtatiladi.</p>`);
+      final={u,v,D,base};break;
     }
     const[ei,ej]=e,path=findPath(X,m,n,ei,ej);
     if(!path){final={err:true};break}
@@ -277,10 +289,13 @@ function solve(P){
     const lv=minus.find(([i,j])=>z0(X[i][j]-th));
     const negs=D.flat().filter(d=>d!==null&&d<-EPS).length;
     const delta=D[ei][ej];
-    step(S(`${T}: potensiallar va baholar`),head+tab({...base,ent:e})+`<p>Manfiy baholar: ${negs} ta. Eng kichigi: Δ<sub>${ei+1}${ej+1}</sub> = ${fmt(delta)} — (${An(ei)}, ${Bn(ej)}) katagi rejaga <b>kiradi</b>.</p>`);
+    if(!P.compact)step(S(`${T}: potensiallar va baholar`),head+tab({...base,ent:e})+`<p>Manfiy baholar: ${negs} ta. Eng kichigi: Δ<sub>${ei+1}${ej+1}</sub> = ${fmt(delta)} — (${An(ei)}, ${Bn(ej)}) katagi rejaga <b>kiradi</b>.</p>`);
     const sgnTxt=path.map(([i,j],t)=>`(${An(i)},${Bn(j)}) ${t%2===0?"−":"+"}`).join(", ");
     const newcost=cost.s+delta*th;
-    step(S(`${T}: sikl va qayta taqsimlash`),`<p>Kiruvchi katakdan boshlab band kataklar orqali yopiq sikl yasaymiz, kataklarga navbat bilan «+» va «−» qoʻyamiz (kiruvchi katak «+»): (${An(ei)},${Bn(ej)}) +, ${sgnTxt}.</p>`+
+    if(P.compact)step(S(`${T}`),`<p>Band kataklardan u<sub>i</sub> + v<sub>j</sub> = c<sub>ij</sub> (u<sub>1</sub> = 0) tenglamalarini yechib potensiallarni topdik, boʻsh kataklar uchun Δ = c − (u + v). Manfiy Δ lar: ${negs} ta; eng kichigi Δ<sub>${ei+1}${ej+1}</sub> = ${fmt(delta)} — (${An(ei)}, ${Bn(ej)}) katagi rejaga kiradi.</p>`+
+      tab({...base,ent:e})+
+      `<div class="calc">Sikl: (${An(ei)},${Bn(ej)}) + → ${path.map(([i,j],t)=>`(${An(i)},${Bn(j)}) ${t%2===0?"−":"+"}`).join(" → ")}<br>θ = min{${minus.map(([i,j])=>fmt(X[i][j])).join(", ")}} = <b>${fmt(th)}</b>; chiquvchi katak: (${An(lv[0])}, ${Bn(lv[1])})${z0(th)?` <span class="er">(θ = 0 — degenerativ qadam, xarajat oʻzgarmaydi)</span>`:""}<br>F<sub>yangi</sub> = ${fmt(cost.s)} + (${fmt(delta)})·${fmt(th)} = <b>${fmt(newcost)}</b></div>`);
+    else step(S(`${T}: sikl va qayta taqsimlash`),`<p>Kiruvchi katakdan boshlab band kataklar orqali yopiq sikl yasaymiz, kataklarga navbat bilan «+» va «−» qoʻyamiz (kiruvchi katak «+»): (${An(ei)},${Bn(ej)}) +, ${sgnTxt}.</p>`+
       tab({C,X,a,b,m,n,fr,fc,cyc,ent:e,lv,hint:`Yashil — «+» kataklar (θ qoʻshiladi), qizil — «−» kataklar (θ ayriladi). Uzuq ramka — rejadan chiqadigan katak.`})+
       `<div class="calc">θ = min{${minus.map(([i,j])=>fmt(X[i][j])).join(", ")}} = <b>${fmt(th)}</b><br>Chiquvchi katak: (${An(lv[0])}, ${Bn(lv[1])})${z0(th)?`<br><span class="er">θ = 0 — degenerativ qadam: xarajat oʻzgarmaydi, faqat bazis almashadi.</span>`:""}<br>F<sub>yangi</sub> = F + Δ·θ = ${fmt(cost.s)} + (${fmt(delta)})·${fmt(th)} = <b>${fmt(newcost)}</b></div>`);
     path.forEach(([i,j],t)=>{X[i][j]+=t%2===0?-th:th});X[ei][ej]=th;X[lv[0]][lv[1]]=null;
@@ -296,7 +311,7 @@ function solve(P){
   if(fr>=0){const un=X[fr].map((x,j)=>x>EPS?`${Bn(j)} ga ${fmt(x)}`:"").filter(Boolean);if(un.length)notes+=`<p>Fiktiv ${An(fr)} dan olingan miqdor — yetkazilmagan talab: ${un.join(", ")}.</p>`}
   if(alt)notes+=`<p>Eslatma: boʻsh katakda Δ = 0 — <b>muqobil optimal reja</b> mavjud (xarajat oʻzgarmaydi).</p>`;
   const total=`<div class="calc">F<sub>min</sub> = ${ce.txt}</div>`;
-  step("Natija",`<p class="ok ans"><b>Optimal reja:</b> ${lines.join(", ")}</p>`+tab({C,X,a,b,m,n,fr,fc})+total+`<p class="ok ans"><b>Javob:</b> F<sub>min</sub> = ${fmt(ce.s)}</p>`+notes+flow(X,a,b,fr,fc)+`<p class="cap">Chiziq qalinligi tashish miqdoriga mutanosib.</p>`);
+  step("Natija",(P.compact?tab({...final.base,hl:null})+`<p>Barcha Δ ≥ 0 — <b class="ok">reja optimal</b>, hisoblash toʻxtatiladi.</p>`:"")+`<p class="ok ans"><b>Optimal reja:</b> ${lines.join(", ")}</p>`+(P.compact?"":tab({C,X,a,b,m,n,fr,fc}))+total+`<p class="ok ans"><b>Javob:</b> F<sub>min</sub> = ${fmt(ce.s)}</p>`+notes+flow(X,a,b,fr,fc)+`<p class="cap">Chiziq qalinligi tashish miqdoriga mutanosib.</p>`);
   return{steps,X,cost:ce.s,iters:it};
 }
 function flow(X,a,b,fr,fc){
@@ -339,7 +354,7 @@ function read(soft){
     const C=[...Array(m)].map((_,i)=>[...Array(n)].map((_,j)=>pz(q(`[data-c="${i}-${j}"]`).value)));
     const a=[...Array(m)].map((_,i)=>pz(q(`[data-a="${i}"]`).value)),b=[...Array(n)].map((_,j)=>pz(q(`[data-b="${j}"]`).value));
     if(!soft&&(a.some(x=>x<0)||b.some(x=>x<0)))return null;
-    return{C,a,b,method:$("meth").value};
+    return{C,a,b,method:$("meth").value,compact:$("mode").value==="c"};
   }catch(e){return null}
 }
 function live(){
