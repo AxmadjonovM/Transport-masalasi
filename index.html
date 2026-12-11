@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transport masalasi — potensiallar usuli</title>
+<meta name="description" content="Transport masalasini qadamma-qadam yechuvchi interaktiv dastur: shimoli-gʻarbiy burchak, eng kichik xarajat va Fogel usullari, potensiallar (MODI) usuli.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{--bg:#eef3f4;--gr:rgba(15,118,110,.09);--fg:#10232b;--mut:#52646d;--card:#fff;--bd:#c9d6da;--ac:#0f766e;--btn:#0f766e;--hl:#fcd34d;--col:#dff3f0;--zr:#f1f6f7;--ok:#12703a;--er:#b3261e;--pl:#d9f2e3;--mi:#fde2df;--plf:#12703a;--mif:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d161a;--gr:rgba(94,234,212,.07);--fg:#e4eef1;--mut:#9bb0b8;--card:#142027;--bd:#2a3d46;--ac:#5eead4;--btn:#0f766e;--hl:#7a5f00;--col:#173a3a;--zr:#1a2a32;--ok:#6fd08c;--er:#ff8a80;--pl:#143b27;--mi:#4a2220;--plf:#6fd08c;--mif:#ff8a80}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);background-image:linear-gradient(var(--gr) 1px,transparent 1px),linear-gradient(90deg,var(--gr) 1px,transparent 1px);background-size:24px 24px}
+.skip{position:absolute;left:-999px;top:0;background:var(--btn);color:#fff;padding:8px 14px;z-index:9}
+.skip:focus{left:8px;top:8px}
+header.top{max-width:1020px;margin:0 auto;padding:28px 16px 4px;display:flex;gap:16px;align-items:center}
+header.top svg{flex:none;width:64px;height:64px;color:var(--ac)}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
+h1 i{font-weight:400;color:var(--ac)}
+h2{font:700 1.08rem/1.3 Georgia,serif;margin:0 0 .6em}
+p.s{color:var(--mut);margin:.4em 0 1em;max-width:75ch}
+main{max-width:1020px;margin:0 auto;padding:8px 16px 80px}
+section,.step{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:3px;padding:16px 18px;margin:16px 0;box-shadow:3px 3px 0 var(--bd)}
+label{font-size:.9rem;color:var(--mut)}
+input,select,button{font:inherit;font-size:.95rem;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:3px;padding:6px 8px}
+input.n{width:66px;text-align:center;font-variant-numeric:tabular-nums}
+input.n.a,input.n.b{background:var(--col);font-weight:600}
+button{cursor:pointer;background:var(--btn);color:#fff;border-color:var(--btn);padding:8px 16px;font-weight:600}
+button:hover{filter:brightness(1.1)}
+button.g{background:transparent;color:var(--ac);border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--col)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.grid{display:grid;gap:6px;align-items:center;overflow-x:auto;padding-bottom:4px}
+.grid .hd{font-weight:700;text-align:center;color:var(--ac)}
+.w{overflow-x:auto}
+table{border-collapse:collapse;font-size:.92rem;margin:10px 0;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--bd);padding:5px 11px;text-align:center;white-space:nowrap}
+th{background:var(--col)}
+table.tp td{min-width:76px;height:58px;position:relative;padding:4px 8px}
+table.tp td i.c{position:absolute;top:2px;right:6px;font:normal .72rem system-ui;color:var(--mut)}
+table.tp td b.x{font-size:1.12rem}
+table.tp td .dl{position:absolute;left:5px;bottom:2px;font-size:.72rem;color:var(--mut)}
+table.tp td.neg .dl{color:var(--er);font-weight:700}
+table.tp td.bs{background:var(--col)}
+table.tp td.hv{cursor:help}
+table.tp td.hv:hover{box-shadow:inset 0 0 0 2px var(--ac)}
+table.tp td.ab,table.tp tr.ft td{font-weight:700}
+table.tp td.pt{background:var(--zr);font-weight:700;cursor:help}
+table.tp td.pt:hover{box-shadow:inset 0 0 0 2px var(--ac)}
+table.tp td.pn{background:var(--zr);color:var(--mut)}
+table.tp td.pn.pk{background:var(--hl);color:var(--fg);font-weight:700}
+table.tp td.sel{background:var(--hl)!important;font-weight:700}
+table.tp td.ent{box-shadow:inset 0 0 0 3px var(--ac)}
+table.tp td.cp{background:var(--pl)}
+table.tp td.cm{background:var(--mi)}
+table.tp em.sg{position:absolute;left:5px;top:1px;font:700 1.05rem/1 system-ui;font-style:normal}
+table.tp td.cp em.sg{color:var(--plf)}table.tp td.cm em.sg{color:var(--mif)}
+table.tp td.lv{outline:2px dashed var(--er);outline-offset:-4px}
+tr.off th,tr.off td,th.off,td.off{opacity:.38;text-decoration:line-through;text-decoration-color:var(--mut)}
+tr.off td.zh{opacity:1}
+small.fk{display:block;font-size:.65rem;font-weight:400;color:var(--mut);text-decoration:none}
+td.zh,th.zh{outline:3px solid var(--ac);outline-offset:-3px;background-color:var(--hl)!important}
+.zp{min-height:3.2em;margin:4px 0 8px;padding:8px 12px;border-left:3px solid var(--ac);background:var(--zr);color:var(--mut);overflow-x:auto}
+.cap{color:var(--mut);font-size:.88rem;margin:.2em 0 .6em}
+.calc{background:var(--zr);border-left:3px solid var(--hl);padding:8px 12px;margin:.8em 0;font-family:Georgia,serif;overflow-x:auto;line-height:1.9}
+#live{margin:10px 0;padding:8px 12px;border-left:3px solid var(--ac);background:var(--zr);font-family:Georgia,serif}
+#bal{font-size:.92rem}
+#bal.ok{color:var(--ok)}#bal.wr{color:var(--er)}
+.ok{color:var(--ok)}.er{color:var(--er)}
+.ans{font-size:1.1rem}
+sub{font-size:.7em}
+[hidden]{display:none!important}
+.step{scroll-margin-top:12px}
+.step.in{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.step.in{animation:none}}
+#ctl{position:sticky;bottom:0;background:var(--card);padding:10px 14px;border:1px solid var(--bd);border-top:3px solid var(--ac);margin-top:16px;z-index:5}
+ol.c{margin:.3em 0;padding-left:1.3em}ol.c li{margin:.6em 0}
+details.leg{border:1px solid var(--bd);background:var(--zr);padding:8px 14px;margin:10px 0;border-radius:3px}
+details.leg summary{cursor:pointer;font-weight:600}
+details.leg ul{margin:.6em 0 .2em;padding-left:1.2em}details.leg li{margin:.5em 0}
+.sw{display:inline-block;width:.9em;height:.9em;border:1px solid var(--bd);vertical-align:-.1em;margin-right:.3em}
+.katex{font-size:1.03em}
+svg.flow{width:100%;max-width:680px;height:auto;display:block;margin:10px 0}
+svg.flow .nd{fill:var(--col);stroke:var(--ac);stroke-width:1.5}
+svg.flow text{fill:var(--fg);font:600 13px system-ui}
+svg.flow .lb{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-size:12px}
+svg.flow line{stroke:var(--ac);stroke-linecap:round;opacity:.85}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media print{body{background:#fff}#ctl,section.inp,.skip{display:none}.step{box-shadow:none;break-inside:avoid;hidden:false}.step[hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#out">Natijaga oʻtish</a>
+<header class="top">
+<svg viewBox="0 0 64 64" role="img" aria-label="Taʼminotchilardan isteʼmolchilarga yoʻllar"><g fill="currentColor"><circle cx="10" cy="14" r="5"/><circle cx="10" cy="32" r="5"/><circle cx="10" cy="50" r="5"/><circle cx="54" cy="22" r="5"/><circle cx="54" cy="42" r="5"/></g><g stroke="currentColor" stroke-width="2" fill="none" opacity=".7"><path d="M15 14L49 22M15 32L49 22M15 32L49 42M15 50L49 42M15 14L49 42" /></g></svg>
+<div>
+<h1>Transport masalasi <i>(potensiallar usuli)</i></h1>
+<p class="s">Taʼminot, talab va tashish narxlarini kiriting — dastur boshlangʻich rejani tuzadi, potensiallar va baholarni hisoblaydi hamda har bir iteratsiyani qadamma-qadam koʻrsatadi.</p>
+</div>
+</header>
+<main>
+
+<section class="inp">
+<div class="row">
+<label>Taʼminotchilar (A) <input id="m" class="n" type="number" min="1" max="7" value="4"></label>
+<label>Isteʼmolchilar (B) <input id="n" class="n" type="number" min="1" max="7" value="5"></label>
+<label>Boshlangʻich reja <select id="meth">
+<option value="lc">Eng kichik xarajat usuli</option>
+<option value="nw">Shimoli-gʻarbiy burchak usuli</option>
+<option value="vg">Fogel usuli</option>
+</select></label>
+</div>
+<div class="row"><span class="s" style="margin:0">Namunalar:</span><button class="g" id="ex1">1-variant</button><button class="g" id="ex2">2-variant</button><button class="g" id="ex3">Ochiq masala</button></div>
+<div id="form" class="grid" role="group" aria-label="Transport masalasi jadvali"></div>
+<div id="bal" aria-live="polite"></div>
+<div class="row"><button id="go">Yechish</button><button class="g" id="prt" type="button">Chop etish / PDF</button><span id="err" class="er" role="alert"></span></div>
+<p class="s">Katakdan katakka: Enter, Tab, Space yoki →; orqaga: Shift+Enter yoki ←; qatorlar boʻyicha: ↑ ↓. Oxirgi katakda Enter — yechish. Narxlar istalgan son, taʼminot va talab — manfiy boʻlmagan son. Agar jami taʼminot va talab teng boʻlmasa, dastur fiktiv taʼminotchi yoki isteʼmolchi qoʻshadi.</p>
+</section>
+<div id="out" tabindex="-1" aria-live="polite"></div>
+<div id="ctl" class="row" hidden><button id="nx">Keyingi qadam</button><button class="g" id="all">Hammasini koʻrsat</button><button class="g" id="auto">Avtomatik</button><span id="cnt" class="s" style="margin:0"></span></div>
+</main>
+<script>
+/*CORE*/
+const EPS=1e-9,z0=x=>Math.abs(x)<EPS,sum=r=>r.reduce((s,x)=>s+x,0);
+const fmt=x=>{const r=Math.round(x*1e6)/1e6;return String(r===0?0:r)};
+const K=(t,f)=>typeof katex!=="undefined"?katex.renderToString(t,{throwOnError:false}):(f??t);
+const An=i=>`A<sub>${i+1}</sub>`,Bn=j=>`B<sub>${j+1}</sub>`;
+const TB=[];
+const METH={nw:"Shimoli-gʻarbiy burchak usuli",lc:"Eng kichik xarajat usuli",vg:"Fogel usuli"};
+
+const LEG=`<details class="leg" open><summary>Jadval qanday oʻqiladi?</summary><ul>
+<li>Katakning <b>yuqori oʻng burchagidagi kichik son</b> — 1 birlik yukni tashish narxi <i>c<sub>ij</sub></i>. Katak <b>markazidagi qalin son</b> — rejadagi tashish miqdori <i>x<sub>ij</sub></i>.</li>
+<li><span class="sw" style="background:var(--col)"></span>Rangli katak — <b>band (bazis) katak</b>. Ularning soni har doim <b>m + n − 1</b> ta boʻladi (nol qiymatli band katak ham sanaladi).</li>
+<li><b>u<sub>i</sub></b>, <b>v<sub>j</sub></b> — potensiallar. Band katak uchun <b>u<sub>i</sub> + v<sub>j</sub> = c<sub>ij</sub></b>. Boʻsh katakdagi <b>Δ<sub>ij</sub> = c<sub>ij</sub> − (u<sub>i</sub> + v<sub>j</sub>)</b> — shu katakka yuk qoʻyish narxni birligiga qanchaga oʻzgartirishini bildiradi. Manfiy (qizil) Δ — reja yaxshilanadi; hammasi ≥ 0 boʻlsa — reja optimal.</li>
+<li><span class="sw" style="background:var(--hl)"></span>Sariq — tanlangan katak. <span class="sw" style="background:var(--pl)"></span>«+» va <span class="sw" style="background:var(--mi)"></span>«−» — sikldagi kataklar.</li>
+<li>Δ, u yoki v katagini <b>bossangiz</b>, uning hisobi pastda koʻrsatiladi.</li>
+</ul></details>`;
+
+function tab(o){
+  const{C,X,m,n}=o,rd=o.rd||[],cd=o.cd||[],ra=o.ra||o.a,rb=o.rb||o.b,id=TB.push(o)-1;
+  const fk=d=>d?`<small class="fk">fiktiv</small>`:"";
+  const cell=(i,j)=>{
+    const x=X?X[i][j]:null,k=i+"-"+j,cl=[];let ins=`<i class="c">${fmt(C[i][j])}</i>`,at="";
+    if(x!==null){cl.push("bs");ins+=`<b class="x">${fmt(x)}</b>`}
+    else if(o.D&&o.D[i][j]!=null){const d=o.D[i][j];cl.push("hv");if(d<-EPS)cl.push("neg");ins+=`<span class="dl">Δ=${fmt(d)}</span>`;at=` tabindex="0" role="button" data-d="${k}"`}
+    if(o.hl&&o.hl[0]===i&&o.hl[1]===j)cl.push("sel");
+    if(o.ent&&o.ent[0]===i&&o.ent[1]===j)cl.push("ent");
+    if(o.lv&&o.lv[0]===i&&o.lv[1]===j)cl.push("lv");
+    if(o.cyc&&o.cyc[k]){cl.push(o.cyc[k]==="+"?"cp":"cm");ins+=`<em class="sg">${o.cyc[k]==="+"?"+":"−"}</em>`}
+    if(rd[i]||cd[j])cl.push("off");
+    return `<td class="${cl.join(" ")}" data-i="${i}" data-j="${j}"${at}>${ins}</td>`;
+  };
+  let h=`<div class="tb" data-t="${id}"><div class="w"><table class="tp"><tr><th>Taʼminot-<br>chilar</th>`;
+  for(let j=0;j<n;j++)h+=`<th class="${cd[j]?"off":""}">${Bn(j)}${fk(o.fc===j)}</th>`;
+  h+=`<th>${o.ra?"Zaxira (qoldiq)":"Zaxira"}</th>`+(o.pen?"<th>Jarima</th>":"")+(o.u?"<th>u<sub>i</sub></th>":"")+"</tr>";
+  for(let i=0;i<m;i++){
+    h+=`<tr class="${rd[i]?"off":""}"><th>${An(i)}${fk(o.fr===i)}</th>`;
+    for(let j=0;j<n;j++)h+=cell(i,j);
+    h+=`<td class="ab">${fmt(ra[i])}</td>`;
+    if(o.pen)h+=`<td class="pn${o.pen.pk&&o.pen.pk[0]==="r"&&o.pen.pk[1]===i?" pk":""}">${o.pen.r[i]==null?"—":fmt(o.pen.r[i])}</td>`;
+    if(o.u)h+=`<td class="pt" tabindex="0" role="button" data-u="${i}">${o.u[i]==null?"?":fmt(o.u[i])}</td>`;
+    h+="</tr>";
+  }
+  h+=`<tr class="ft"><th>Talab${o.rb?" (qoldiq)":""}</th>`;
+  for(let j=0;j<n;j++)h+=`<td class="${cd[j]?"off":""}">${fmt(rb[j])}</td>`;
+  h+=`<td>${fmt(sum(rb))}</td>`+(o.pen?"<td></td>":"")+(o.u?"<td></td>":"")+"</tr>";
+  if(o.pen){
+    h+=`<tr><th>Jarima</th>`;
+    for(let j=0;j<n;j++)h+=`<td class="pn${o.pen.pk&&o.pen.pk[0]==="c"&&o.pen.pk[1]===j?" pk":""}">${o.pen.c[j]==null?"—":fmt(o.pen.c[j])}</td>`;
+    h+=`<td></td><td></td>`+(o.u?"<td></td>":"")+"</tr>";
+  }
+  if(o.v){
+    h+=`<tr><th>v<sub>j</sub></th>`;
+    for(let j=0;j<n;j++)h+=`<td class="pt" tabindex="0" role="button" data-v="${j}">${o.v[j]==null?"?":fmt(o.v[j])}</td>`;
+    h+=`<td></td>`+(o.pen?"<td></td>":"")+(o.u?"<td></td>":"")+"</tr>";
+  }
+  h+="</table></div>";
+  if(o.hint)h+=`<div class="zp">${o.hint}</div>`;
+  return h+"</div>";
+}
+const sgn=(x)=>x<0?`(${fmt(x)})`:fmt(x);
+const costExpr=(C,X)=>{const t=[];let s=0;X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null){s+=x*C[i][j];if(!z0(x))t.push(`${fmt(x)}·${sgn(C[i][j])}`)}}));return{s,txt:(t.join(" + ")||"0")+" = <b>"+fmt(s)+"</b>"}};
+
+function initial(method,C,a,b,fr,fc,step,S){
+  const m=a.length,n=b.length,X=[...Array(m)].map(()=>Array(n).fill(null));
+  const ra=a.slice(),rb=b.slice(),rd=Array(m).fill(false),cd=Array(n).fill(false);let k=0;
+  while(true){
+    const R=[...Array(m).keys()].filter(i=>!rd[i]),Cc=[...Array(n).keys()].filter(j=>!cd[j]);
+    if(!R.length||!Cc.length)break;
+    let i,j,why,pen=null;
+    if(method==="nw"){i=R[0];j=Cc[0];why=`Qolgan kataklarning eng yuqori-chap burchagi: (${An(i)}, ${Bn(j)}).`}
+    else if(method==="lc"){
+      let best=null;R.forEach(r=>Cc.forEach(c=>{if(best===null||C[r][c]<C[best[0]][best[1]])best=[r,c]}));
+      [i,j]=best;why=`Qolgan kataklar orasida eng arzon narx — <b>${fmt(C[i][j])}</b>, katak (${An(i)}, ${Bn(j)}).`;
+    }else{
+      const pr=Array(m).fill(null),pc=Array(n).fill(null);
+      const dif=arr=>{const s=arr.slice().sort((x,y)=>x-y);return s.length>1?s[1]-s[0]:s[0]};
+      R.forEach(r=>pr[r]=dif(Cc.map(c=>C[r][c])));Cc.forEach(c=>pc[c]=dif(R.map(r=>C[r][c])));
+      let pk=null,pv=-Infinity;
+      R.forEach(r=>{if(pr[r]>pv+EPS){pv=pr[r];pk=["r",r]}});Cc.forEach(c=>{if(pc[c]>pv+EPS){pv=pc[c];pk=["c",c]}});
+      pen={r:pr,c:pc,pk};
+      if(pk[0]==="r"){i=pk[1];j=Cc.reduce((p,c)=>C[i][c]<C[i][p]?c:p,Cc[0]);why=`Eng katta jarima — <b>${fmt(pv)}</b> (${An(i)} qatori). Shu qatordagi eng arzon katak: (${An(i)}, ${Bn(j)}), narxi ${fmt(C[i][j])}.`}
+      else{j=pk[1];i=R.reduce((p,r)=>C[r][j]<C[p][j]?r:p,R[0]);why=`Eng katta jarima — <b>${fmt(pv)}</b> (${Bn(j)} ustuni). Shu ustundagi eng arzon katak: (${An(i)}, ${Bn(j)}), narxi ${fmt(C[i][j])}.`}
+    }
+    const q=Math.min(ra[i],rb[j]);X[i][j]=q;
+    const before={ra:ra.slice(),rb:rb.slice(),rd:rd.slice(),cd:cd.slice()};
+    const ai=ra[i],bj=rb[j];ra[i]-=q;rb[j]-=q;
+    let cross;
+    if(z0(ra[i])&&z0(rb[j])){
+      if(R.length>1){rd[i]=true;cross=`Zaxira ham, talab ham toʻliq ishlatildi (<b>degenerativ holat</b>). Faqat ${An(i)} qatorini oʻchiramiz; ${Bn(j)} ustuni qoladi va keyin nol miqdor bilan band qilinadi — shunda band kataklar soni toʻgʻri (m + n − 1) boʻladi.`}
+      else if(Cc.length>1){cd[j]=true;cross=`Zaxira ham, talab ham ishlatildi (degenerativ holat). ${Bn(j)} ustunini oʻchiramiz.`}
+      else{rd[i]=cd[j]=true;cross="Oxirgi katak — hamma yuk taqsimlandi."}
+    }else if(z0(ra[i])){rd[i]=true;cross=`${An(i)} ning zaxirasi tugadi — qatorni oʻchiramiz.`}
+    else{cd[j]=true;cross=`${Bn(j)} ning talabi qondirildi — ustunni oʻchiramiz.`}
+    k++;
+    step(S(`Boshlangʻich reja: ${k}-yuklash`),`<p>${why}</p><p>x<sub>${i+1}${j+1}</sub> = min(${fmt(ai)}, ${fmt(bj)}) = <b>${fmt(q)}</b>. ${cross}</p>`+
+      tab({C,X,a,b,m,n,ra:before.ra,rb:before.rb,rd:before.rd,cd:before.cd,hl:[i,j],pen,fr,fc}));
+  }
+  return X;
+}
+
+function findPath(X,m,n,i0,j0){
+  const adj=[...Array(m+n)].map(()=>[]);
+  X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null){adj[i].push([m+j,i,j]);adj[m+j].push([i,i,j])}}));
+  const par=Array(m+n).fill(null),seen=Array(m+n).fill(false),qu=[i0];seen[i0]=true;
+  while(qu.length){const u=qu.shift();if(u===m+j0)break;for(const[v,ci,cj]of adj[u])if(!seen[v]){seen[v]=true;par[v]=[u,ci,cj];qu.push(v)}}
+  if(!seen[m+j0])return null;
+  const path=[];let v=m+j0;while(v!==i0){const[u,ci,cj]=par[v];path.push([ci,cj]);v=u}
+  return path.reverse();
+}
+
+function solve(P){
+  TB.length=0;const steps=[];let sn=0;
+  const step=(t,b)=>steps.push(`<div class="step"><h2>${t}</h2>${b}</div>`),S=t=>`${++sn}-qadam. ${t}`;
+  let C=P.C.map(r=>r.slice()),a=P.a.slice(),b=P.b.slice();
+  const m0=a.length,n0=b.length,sa=sum(a),sb=sum(b);
+  let fr=-1,fc=-1,bal;
+  if(z0(sa-sb))bal=`<p class="ok">Σ taʼminot = ${fmt(sa)} va Σ talab = ${fmt(sb)} — teng, masala <b>yopiq</b> turda.</p>`;
+  else if(sa>sb)bal=`<p class="er">Σ taʼminot = ${fmt(sa)} &gt; Σ talab = ${fmt(sb)} — masala <b>ochiq</b> turda. Ortiqcha ${fmt(sa-sb)} birlik uchun narxi 0 boʻlgan fiktiv isteʼmolchi ${Bn(n0)} qoʻshamiz.</p>`;
+  else bal=`<p class="er">Σ taʼminot = ${fmt(sa)} &lt; Σ talab = ${fmt(sb)} — masala <b>ochiq</b> turda. Yetishmayotgan ${fmt(sb-sa)} birlik uchun narxi 0 boʻlgan fiktiv taʼminotchi ${An(m0)} qoʻshamiz.</p>`;
+  step(S("Masala"),LEG+tab({C,X:null,a,b,m:m0,n:n0})+bal+`<p>Maqsad: umumiy tashish xarajati <b>F = Σ c<sub>ij</sub>·x<sub>ij</sub></b> ni eng kichik qilish. Boshlangʻich reja usuli: <b>${METH[P.method]}</b>.</p>`);
+  if(sa>sb+EPS){C.forEach(r=>r.push(0));b.push(sa-sb);fc=n0}
+  else if(sb>sa+EPS){C.push(Array(n0).fill(0));a.push(sb-sa);fr=m0}
+  const m=a.length,n=b.length;
+  if(fr>=0||fc>=0)step(S("Yopiq modelga keltirish"),`<p>Fiktiv ${fr>=0?"taʼminotchi":"isteʼmolchi"} qoʻshildi. Uning narxlari 0, shuning uchun u jami xarajatga taʼsir qilmaydi. Reja tuzilgach, fiktiv qatorga (ustunga) tushgan miqdor <b>haqiqiy tashish emas</b> — bu yetkazib berilmagan talab (yoki ishlatilmagan zaxira) boʻladi.</p>`+tab({C,X:null,a,b,m,n,fr,fc}));
+  const X=initial(P.method,C,a,b,fr,fc,step,S);
+  let cost=costExpr(C,X);
+  step(S("Boshlangʻich reja tayyor"),`<p>Band kataklar soni: <b>${X.flat().filter(x=>x!==null).length}</b> = m + n − 1 = ${m} + ${n} − 1 = ${m+n-1}.</p>`+tab({C,X,a,b,m,n,fr,fc})+`<div class="calc">F = ${cost.txt}</div><p>Bu reja har doim ham eng yaxshisi emas. Endi uni <b>potensiallar usuli</b> bilan tekshiramiz.</p>`);
+  let it=0,final=null;
+  while(it<200){
+    const u=Array(m).fill(null),v=Array(n).fill(null),eqs=[],eu={},ev={};u[0]=0;
+    eqs.push(`u<sub>1</sub> = 0 (boshlanishi uchun)`);eu[0]=`Hisobni boshlash uchun u<sub>1</sub> = 0 deb olamiz.`;
+    let ch=true;
+    while(ch){ch=false;for(let i=0;i<m;i++)for(let j=0;j<n;j++)if(X[i][j]!==null){
+      if(u[i]!==null&&v[j]===null){v[j]=C[i][j]-u[i];const t=`v<sub>${j+1}</sub> = c<sub>${i+1}${j+1}</sub> − u<sub>${i+1}</sub> = ${fmt(C[i][j])} − ${sgn(u[i])} = <b>${fmt(v[j])}</b>`;eqs.push(t);ev[j]=`Band katak (${An(i)}, ${Bn(j)}): u<sub>${i+1}</sub> + v<sub>${j+1}</sub> = ${fmt(C[i][j])}, shuning uchun ${t}`;ch=true}
+      else if(v[j]!==null&&u[i]===null){u[i]=C[i][j]-v[j];const t=`u<sub>${i+1}</sub> = c<sub>${i+1}${j+1}</sub> − v<sub>${j+1}</sub> = ${fmt(C[i][j])} − ${sgn(v[j])} = <b>${fmt(u[i])}</b>`;eqs.push(t);eu[i]=`Band katak (${An(i)}, ${Bn(j)}): u<sub>${i+1}</sub> + v<sub>${j+1}</sub> = ${fmt(C[i][j])}, shuning uchun ${t}`;ch=true}
+    }}
+    const D=C.map((r,i)=>r.map((c,j)=>X[i][j]!==null?null:c-u[i]-v[j]));
+    let e=null;D.forEach((r,i)=>r.forEach((d,j)=>{if(d!==null&&d<-EPS&&(e===null||d<D[e[0]][e[1]]-EPS))e=[i,j]}));
+    const T=`${it+1}-iteratsiya`;
+    const base={C,X,a,b,m,n,fr,fc,u,v,D,eu,ev,hint:`Δ, u yoki v katagini bosing — hisob shu yerda koʻrinadi.`};
+    const head=`<p>Band kataklar uchun u<sub>i</sub> + v<sub>j</sub> = c<sub>ij</sub> tenglamalarini yechamiz:</p><div class="calc">${eqs.join("<br>")}</div>`;
+    if(e===null){
+      step(S(`${T}: potensiallar va baholar`),head+tab({...base,hl:null})+`<p>Boʻsh kataklar uchun Δ<sub>ij</sub> = c<sub>ij</sub> − (u<sub>i</sub> + v<sub>j</sub>). Barcha Δ ≥ 0 — <b class="ok">reja optimal</b>, hisoblash toʻxtatiladi.</p>`);
+      final={u,v,D};break;
+    }
+    const[ei,ej]=e,path=findPath(X,m,n,ei,ej);
+    if(!path){final={err:true};break}
+    const cyc={};cyc[ei+"-"+ej]="+";path.forEach(([i,j],t)=>{cyc[i+"-"+j]=t%2===0?"-":"+"});
+    const minus=path.filter((_,t)=>t%2===0).map(([i,j])=>[i,j]);
+    const th=Math.min(...minus.map(([i,j])=>X[i][j]));
+    const lv=minus.find(([i,j])=>z0(X[i][j]-th));
+    const negs=D.flat().filter(d=>d!==null&&d<-EPS).length;
+    const delta=D[ei][ej];
+    step(S(`${T}: potensiallar va baholar`),head+tab({...base,ent:e})+`<p>Manfiy baholar: ${negs} ta. Eng kichigi: Δ<sub>${ei+1}${ej+1}</sub> = ${fmt(delta)} — (${An(ei)}, ${Bn(ej)}) katagi rejaga <b>kiradi</b>.</p>`);
+    const sgnTxt=path.map(([i,j],t)=>`(${An(i)},${Bn(j)}) ${t%2===0?"−":"+"}`).join(", ");
+    const newcost=cost.s+delta*th;
+    step(S(`${T}: sikl va qayta taqsimlash`),`<p>Kiruvchi katakdan boshlab band kataklar orqali yopiq sikl yasaymiz, kataklarga navbat bilan «+» va «−» qoʻyamiz (kiruvchi katak «+»): (${An(ei)},${Bn(ej)}) +, ${sgnTxt}.</p>`+
+      tab({C,X,a,b,m,n,fr,fc,cyc,ent:e,lv,hint:`Yashil — «+» kataklar (θ qoʻshiladi), qizil — «−» kataklar (θ ayriladi). Uzuq ramka — rejadan chiqadigan katak.`})+
+      `<div class="calc">θ = min{${minus.map(([i,j])=>fmt(X[i][j])).join(", ")}} = <b>${fmt(th)}</b><br>Chiquvchi katak: (${An(lv[0])}, ${Bn(lv[1])})${z0(th)?`<br><span class="er">θ = 0 — degenerativ qadam: xarajat oʻzgarmaydi, faqat bazis almashadi.</span>`:""}<br>F<sub>yangi</sub> = F + Δ·θ = ${fmt(cost.s)} + (${fmt(delta)})·${fmt(th)} = <b>${fmt(newcost)}</b></div>`);
+    path.forEach(([i,j],t)=>{X[i][j]+=t%2===0?-th:th});X[ei][ej]=th;X[lv[0]][lv[1]]=null;
+    cost=costExpr(C,X);it++;
+  }
+  if(!final||final.err){step("Natija",`<p class="er">Hisoblashda xatolik yoki iteratsiyalar soni juda koʻp.</p>`);return{steps,X,cost:cost.s}}
+  const alt=final.D.flat().some(d=>d!==null&&z0(d));
+  const real=X.map((r,i)=>r.map((x,j)=>(x===null||i===fr||j===fc)?null:x));
+  const lines=[];X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null&&x>EPS&&i!==fr&&j!==fc)lines.push(`x<sub>${i+1}${j+1}</sub> = ${fmt(x)}`)}));
+  const ce=costExpr(C,X);
+  let notes="";
+  if(fc>=0){const s=X.map(r=>r[fc]||0);const un=s.map((x,i)=>x>EPS?`${An(i)} dan ${fmt(x)}`:"").filter(Boolean);if(un.length)notes+=`<p>Fiktiv ${Bn(fc)} ga tushgan miqdor — ishlatilmay qolgan zaxira: ${un.join(", ")}.</p>`}
+  if(fr>=0){const un=X[fr].map((x,j)=>x>EPS?`${Bn(j)} ga ${fmt(x)}`:"").filter(Boolean);if(un.length)notes+=`<p>Fiktiv ${An(fr)} dan olingan miqdor — yetkazilmagan talab: ${un.join(", ")}.</p>`}
+  if(alt)notes+=`<p>Eslatma: boʻsh katakda Δ = 0 — <b>muqobil optimal reja</b> mavjud (xarajat oʻzgarmaydi).</p>`;
+  const total=`<div class="calc">F<sub>min</sub> = ${ce.txt}</div>`;
+  step("Natija",`<p class="ok ans"><b>Optimal reja:</b> ${lines.join(", ")}</p>`+tab({C,X,a,b,m,n,fr,fc})+total+`<p class="ok ans"><b>Javob:</b> F<sub>min</sub> = ${fmt(ce.s)}</p>`+notes+flow(X,a,b,fr,fc)+`<p class="cap">Chiziq qalinligi tashish miqdoriga mutanosib.</p>`);
+  return{steps,X,cost:ce.s,iters:it};
+}
+function flow(X,a,b,fr,fc){
+  const m=a.length,n=b.length,H=Math.max(m,n)*46+30,W=640;
+  const ya=i=>m===1?H/2:28+i*(H-56)/(m-1),yb=j=>n===1?H/2:28+j*(H-56)/(n-1);
+  let mx=0;X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null&&i!==fr&&j!==fc&&x>mx)mx=x}));
+  let s=`<svg class="flow" viewBox="0 0 ${W} ${H}" role="img" aria-label="Optimal reja sxemasi">`,lb="";
+  X.forEach((r,i)=>r.forEach((x,j)=>{if(x!==null&&x>EPS&&i!==fr&&j!==fc){
+    s+=`<line x1="120" y1="${ya(i)}" x2="${W-120}" y2="${yb(j)}" stroke-width="${(1.5+7*x/mx).toFixed(1)}"/>`;
+    const t=.22+.56*((i*5+j*3)%5)/4;lb+=`<text class="lb" x="${120+(W-240)*t}" y="${ya(i)+(yb(j)-ya(i))*t+4}" text-anchor="middle">${fmt(x)}</text>`}}));
+  s+=lb;
+  a.forEach((x,i)=>{s+=`<rect class="nd" x="20" y="${ya(i)-15}" width="100" height="30" rx="4"/><text x="70" y="${ya(i)+5}" text-anchor="middle">A${i+1} (${fmt(x)})${i===fr?"*":""}</text>`});
+  b.forEach((x,j)=>{s+=`<rect class="nd" x="${W-120}" y="${yb(j)-15}" width="100" height="30" rx="4"/><text x="${W-70}" y="${yb(j)+5}" text-anchor="middle">B${j+1} (${fmt(x)})${j===fc?"*":""}</text>`});
+  return s+"</svg>";
+}
+/*UI*/
+const $=id=>document.getElementById(id);
+const EXS={
+  1:{m:4,n:5,C:[[16,30,17,10,16],[30,27,26,9,23],[13,4,22,3,1],[3,1,5,4,24]],a:[40,60,100,100],b:[70,70,70,70,20]},
+  2:{m:4,n:5,C:[[15,1,22,19,1],[21,18,11,4,3],[26,29,23,26,24],[21,10,3,19,27]],a:[200,200,200,200],b:[190,190,190,190,40]},
+  3:{m:3,n:4,C:[[8,6,10,9],[9,12,13,7],[14,9,16,5]],a:[35,50,40],b:[45,20,30,25]}
+};
+function build(p){
+  const m=+$("m").value,n=+$("n").value,g=$("form");
+  g.style.gridTemplateColumns=`auto repeat(${n},66px) 72px`;
+  let h=`<span></span>`;for(let j=0;j<n;j++)h+=`<span class="hd">B<sub>${j+1}</sub></span>`;h+=`<span class="hd">Zaxira</span>`;
+  for(let i=0;i<m;i++){
+    h+=`<span class="hd">A<sub>${i+1}</sub></span>`;
+    for(let j=0;j<n;j++)h+=`<input class="n" data-c="${i}-${j}" value="${p?.C?.[i]?.[j]??""}" inputmode="decimal" aria-label="A${i+1} dan B${j+1} ga narx">`;
+    h+=`<input class="n a" data-a="${i}" value="${p?.a?.[i]??""}" inputmode="decimal" aria-label="A${i+1} zaxirasi">`;
+  }
+  h+=`<span class="hd">Talab</span>`;
+  for(let j=0;j<n;j++)h+=`<input class="n b" data-b="${j}" value="${p?.b?.[j]??""}" inputmode="decimal" aria-label="B${j+1} talabi">`;
+  g.innerHTML=h;live();
+}
+function num(s){s=String(s).trim().replace(",",".");if(s==="")throw 0;const v=Number(s);if(!isFinite(v))throw 0;return v}
+function read(soft){
+  const m=+$("m").value,n=+$("n").value,q=s=>document.querySelector(s),pz=soft?(s=>{try{return num(s)}catch(e){return 0}}):num;
+  try{
+    const C=[...Array(m)].map((_,i)=>[...Array(n)].map((_,j)=>pz(q(`[data-c="${i}-${j}"]`).value)));
+    const a=[...Array(m)].map((_,i)=>pz(q(`[data-a="${i}"]`).value)),b=[...Array(n)].map((_,j)=>pz(q(`[data-b="${j}"]`).value));
+    if(!soft&&(a.some(x=>x<0)||b.some(x=>x<0)))return null;
+    return{C,a,b,method:$("meth").value};
+  }catch(e){return null}
+}
+function live(){
+  const P=read(true);if(!P)return;const sa=sum(P.a),sb=sum(P.b),el=$("bal");
+  if(z0(sa-sb)){el.className="ok";el.textContent=`Σ taʼminot = ${fmt(sa)}, Σ talab = ${fmt(sb)} — masala yopiq.`}
+  else{el.className="wr";el.textContent=`Σ taʼminot = ${fmt(sa)}, Σ talab = ${fmt(sb)} — masala ochiq, ${sa>sb?"fiktiv isteʼmolchi":"fiktiv taʼminotchi"} qoʻshiladi.`}
+}
+const cells=()=>[...$("form").querySelectorAll("input")];
+function pos(el){const d=el.dataset,n=+$("n").value,m=+$("m").value;
+  if(d.c!==undefined){const[i,j]=d.c.split("-");return[+i,+j]}
+  return d.a!==undefined?[+d.a,n]:[m,+d.b]}
+$("form").addEventListener("focusin",e=>{if(e.target.select)e.target.select()});
+$("form").addEventListener("input",live);
+$("form").addEventListener("keydown",e=>{
+  const el=e.target;if(el.tagName!=="INPUT")return;
+  const cs=cells(),i=cs.indexOf(el),[r,k]=pos(el),m=+$("m").value,n=+$("n").value,key=e.key;let t=null;
+  if(key==="Enter"||key===" "){t=e.shiftKey?cs[i-1]:cs[i+1];if(!t&&key==="Enter"&&!e.shiftKey){e.preventDefault();$("go").click();return}}
+  else if(key==="ArrowRight")t=cs[i+1];else if(key==="ArrowLeft")t=cs[i-1];
+  else if(key==="ArrowDown"||key==="ArrowUp"){const rr=r+(key==="ArrowDown"?1:-1);
+    t=cs.find(x=>{const p=pos(x);return p[0]===rr&&p[1]===(rr===m?Math.min(k,n-1):k)})}
+  if(t){e.preventDefault();t.focus()}else if(key===" ")e.preventDefault();
+});
+$("m").onchange=$("n").onchange=()=>{const P=read(true);build(P)};
+[1,2,3].forEach(k=>$("ex"+k).onclick=()=>{$("m").value=EXS[k].m;$("n").value=EXS[k].n;build(EXS[k])});
+$("prt").onclick=()=>{document.querySelectorAll("#out .step").forEach(s=>s.hidden=false);window.print()};
+
+/* qadamlarni koʻrsatish */
+let steps=[],shown=0,timer=null;
+const stop=()=>{clearInterval(timer);timer=null;$("auto").textContent="Avtomatik"};
+function nextStep(){
+  if(shown>=steps.length)return stop();
+  const s=steps[shown++];s.hidden=false;s.classList.add("in");
+  s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  $("cnt").textContent=shown+" / "+steps.length;
+  if(shown>=steps.length){stop();["nx","all","auto"].forEach(id=>$(id).disabled=true)}
+}
+$("nx").onclick=()=>{stop();nextStep()};
+$("all").onclick=()=>{stop();while(shown<steps.length)nextStep()};
+$("auto").onclick=()=>{if(timer)return stop();$("auto").textContent="Toʻxtatish";nextStep();timer=setInterval(nextStep,4500)};
+$("go").onclick=()=>{
+  const P=read();$("err").textContent="";stop();
+  if(!P){$("err").textContent="Barcha kataklarni toʻgʻri toʻldiring (taʼminot va talab manfiy boʻlmasin).";return}
+  $("out").innerHTML=solve(P).steps.join("");
+  steps=[...$("out").children];steps.forEach(x=>x.hidden=true);shown=0;
+  $("ctl").hidden=false;["nx","all","auto"].forEach(id=>$(id).disabled=false);
+  nextStep();
+};
+
+/* Δ, u, v hisobini koʻrsatish */
+function explain(td){
+  const bx=td.closest(".tb"),o=TB[+bx.dataset.t],zp=bx.querySelector(".zp");if(!zp)return;
+  bx.querySelectorAll(".zh").forEach(e=>e.classList.remove("zh"));
+  const hi=sel=>{const e=bx.querySelector(sel);e&&e.classList.add("zh")};
+  if(td.dataset.d){
+    const[i,j]=td.dataset.d.split("-").map(Number),d=o.D[i][j];
+    hi(`[data-u="${i}"]`);hi(`[data-v="${j}"]`);td.classList.add("zh");
+    zp.innerHTML=`Δ<sub>${i+1}${j+1}</sub> = c<sub>${i+1}${j+1}</sub> − (u<sub>${i+1}</sub> + v<sub>${j+1}</sub>) = ${fmt(o.C[i][j])} − (${sgn(o.u[i])} + ${sgn(o.v[j])}) = <b>${fmt(d)}</b>${d<-EPS?" — manfiy: bu katakka yuk qoʻyish xarajatni kamaytiradi.":d>EPS?" — musbat: bu katak rejani yomonlashtiradi.":" — nol: xarajat oʻzgarmaydi."}`;
+  }else if(td.dataset.u!==undefined){const i=+td.dataset.u;td.classList.add("zh");zp.innerHTML=o.eu[i]||""}
+  else if(td.dataset.v!==undefined){const j=+td.dataset.v;td.classList.add("zh");zp.innerHTML=o.ev[j]||""}
+}
+$("out").addEventListener("click",e=>{const t=e.target.closest("td[data-d],td[data-u],td[data-v]");if(t)explain(t)});
+$("out").addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("td[data-d],td[data-u],td[data-v]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();explain(t)}});
+$("meth").onchange=()=>{};
+$("ex1").onclick();
+</script>
+</body>
+</html>
